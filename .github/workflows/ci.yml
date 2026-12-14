@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - run: cargo fmt --all -- --check
+      - run: cargo fmt --manifest-path crates/zk-advice-sp1/Cargo.toml -- --check
+      - run: cargo fmt --manifest-path crates/zk-advice-sp1/guest/Cargo.toml -- --check
+      - run: cargo fmt --manifest-path crates/zk-advice-sp1/host/Cargo.toml -- --check
+      - run: cargo test --locked -p zk-advice-verify
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo check --locked -p zk-advice-verify --no-default-features --target wasm32-unknown-unknown
+      - run: cargo doc --locked --workspace --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - run: cargo test --locked --manifest-path crates/zk-advice-sp1/Cargo.toml --all-features
+      - run: cargo clippy --locked --manifest-path crates/zk-advice-sp1/Cargo.toml --all-targets --all-features -- -D warnings
+      - run: cargo doc --locked --manifest-path crates/zk-advice-sp1/Cargo.toml --all-features --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  core-msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.85.0
+      - run: cargo test --locked -p zk-advice-verify --no-default-features
+      - run: cargo test --locked -p zk-advice-verify --all-features
+
+  sp1-msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.91.1
+      - run: cargo test --locked --manifest-path crates/zk-advice-sp1/Cargo.toml --no-default-features
+      - run: cargo test --locked --manifest-path crates/zk-advice-sp1/Cargo.toml --all-features
+
+  sp1-guest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Install SP1 v6.10.0 toolchain
+        run: |
+          curl -L https://sp1up.succinct.xyz | bash
+          ~/.sp1/bin/sp1up -v v6.10.0
+          echo "$HOME/.sp1/bin" >> "$GITHUB_PATH"
+      - name: Check zk-advice-sp1 and guest for target_os = "zkvm"
+        env:
+          RUSTFLAGS: --cfg getrandom_backend="custom"
+        run: |
+          cargo +succinct check --locked --manifest-path crates/zk-advice-sp1/Cargo.toml --target riscv64im-succinct-zkvm-elf --all-features
+          cargo +succinct check --locked --manifest-path crates/zk-advice-sp1/Cargo.toml --target riscv64im-succinct-zkvm-elf --no-default-features
+          cargo +succinct rustc --locked --manifest-path crates/zk-advice-sp1/guest/Cargo.toml --target riscv64im-succinct-zkvm-elf -- -D warnings
+      - name: Run real SP1 guest integration tests and lint host crate
+        run: |
+          cargo test --locked --manifest-path crates/zk-advice-sp1/host/Cargo.toml --test sp1_guest
+          cargo clippy --locked --manifest-path crates/zk-advice-sp1/host/Cargo.toml --all-targets -- -D warnings

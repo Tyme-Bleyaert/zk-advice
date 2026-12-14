@@ -1,0 +1,39 @@
+[workspace]
+members = ["."]
+exclude = ["crates/zk-advice-sp1"]
+resolver = "2"
+
+[package]
+name = "zk-advice-verify"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Soundness-checked no_std verifiers for untrusted prover hints (sorting, isqrt, modinv, shortest path) in Rust zkVMs."
+keywords = ["zkvm", "zero-knowledge", "zkp", "hints", "verification"]
+categories = ["algorithms", "cryptography", "no-std"]
+license = "Apache-2.0"
+repository = "https://github.com/Tyme-Bleyaert/zk-advice"
+readme = "README.md"
+include = [
+    "src/**/*.rs",
+    "tests/**/*.rs",
+    "examples/**/*.rs",
+    "docs/**/*.md",
+    "Cargo.toml",
+    "README.md",
+    "SECURITY.md",
+    "LICENSE",
+]
+
+[features]
+default = []
+hint-gen = []
+
+[dependencies]
+
+[dev-dependencies]
+num-bigint = "0.4.6"
+proptest = "1.6"
+
+[package.metadata.docs.rs]
+all-features = true

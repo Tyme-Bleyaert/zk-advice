@@ -1,0 +1,23 @@
+[package]
+name = "zk-advice-sp1"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91.1"
+description = "SP1 v6.10 raw-byte hint adapter for zk-advice-verify"
+publish = false
+keywords = ["zkvm", "zero-knowledge", "sp1", "hints", "verification"]
+categories = ["algorithms", "cryptography", "no-std"]
+license = "Apache-2.0"
+repository = "https://github.com/Tyme-Bleyaert/zk-advice"
+readme = "README.md"
+
+[features]
+default = ["inline"]
+inline = ["zk-advice-verify/hint-gen"]
+
+[dependencies]
+zk-advice-verify = { path = "../..", version = "0.1.0", default-features = false }
+sp1-zkvm = { version = "6.10.0", default-features = false, features = ["lib"] }
+
+# Standalone and intentionally outside the release workspace.
+[workspace]

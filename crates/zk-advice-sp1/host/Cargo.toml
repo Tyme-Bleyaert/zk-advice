@@ -1,0 +1,14 @@
+[package]
+name = "zk-advice-sp1-host"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+sp1-core-executor = "6.10.0"
+zk-advice-verify = { path = "../../..", features = ["hint-gen"] }
+
+[build-dependencies]
+sp1-build = "6.10.0"
+
+[workspace]

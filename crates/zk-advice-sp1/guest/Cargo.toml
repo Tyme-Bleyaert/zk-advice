@@ -1,0 +1,12 @@
+[package]
+name = "zk-advice-sp1-guest"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+sp1-zkvm = "6.10.0"
+zk-advice-sp1 = { path = ".." }
+zk-advice-verify = { path = "../../..", features = ["hint-gen"] }
+
+[workspace]
